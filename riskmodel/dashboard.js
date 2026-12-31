@@ -3,7 +3,7 @@
   "use strict";
   const D = window.DATA;
   const pct = x => (100 * x).toFixed(1) + "%";
-  const money = x => "$" + Math.round(x).toLocaleString("en-US");
+  const money = x => (x < 0 ? "-$" : "$") + Math.abs(Math.round(x)).toLocaleString("en-US");
   const sel = document.getElementById("model");
   const slider = document.getElementById("cutoff");
 
@@ -35,16 +35,17 @@
     const cut = slider.value / 100;
     document.getElementById("cutoffValue").textContent = pct(cut);
     const p = D.scores[sel.value], y = D.y, amt = D.amount;
-    let n = 0, bad = 0, loss = 0, lent = 0, tp = 0, fp = 0, fn = 0, tn = 0;
+    let n = 0, bad = 0, loss = 0, lent = 0, earned = 0, tp = 0, fp = 0, fn = 0, tn = 0;
     for (let i = 0; i < p.length; i++) {
       const approve = p[i] < cut;
-      if (approve) { n++; lent += amt[i]; if (y[i]) { bad++; loss += amt[i] * D.lgd; } }
+      if (approve) { n++; lent += amt[i]; if (y[i]) { bad++; loss += amt[i] * D.lgd; } else { earned += amt[i] * D.margin; } }
       if (!approve && y[i]) tp++; else if (!approve) fp++; else if (y[i]) fn++; else tn++;
     }
     document.getElementById("decision").innerHTML =
       "<tr><td>Approved</td><td>" + n.toLocaleString() + " of " + p.length.toLocaleString() + " (" + pct(n / p.length) + ")</td></tr>" +
       "<tr><td>Default rate among approved</td><td>" + (n ? pct(bad / n) : "-") + "</td></tr>" +
       "<tr><td>Loss on approved loans</td><td>" + money(loss) + " (" + (lent ? pct(loss / lent) : "-") + " of amount lent)</td></tr>" +
+      "<tr><td>Profit (margin minus losses)</td><td>" + money(earned - loss) + "</td></tr>" +
       "<tr><td>Defaults caught (declined)</td><td>" + tp + " of " + (tp + fn) + "</td></tr>" +
       "<tr><td>Good borrowers declined</td><td>" + fp + "</td></tr>";
     roc();

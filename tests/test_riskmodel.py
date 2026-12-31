@@ -80,3 +80,8 @@ def test_cli_writes_dashboard_and_results(tmp_path):
     assert "window.DATA=" in page and "Stress test" in page and "<svg" in page
     saved = json.loads((tmp_path / "results.json").read_text())
     assert saved["best"] == res["best"] and len(saved["test"]) == 7
+    for section in ("Calibration repair", "Basel IRB capital", "Monitoring", "Macro stress test", "Debt-to-income"):
+        assert section in page
+    ext = saved["extension"]
+    assert len(ext["calibration"]) == 12 and len(ext["stress"]) == 15
+    assert ext["decision"]["break_even_pd"] == 0.1
